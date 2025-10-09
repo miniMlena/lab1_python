@@ -1,27 +1,16 @@
-import re
 from errors import CalcError
-
-# TOKEN_RE = re.compile(r"\s*(\d+(?:\.\d+)?|[+\-*/])")
-TOKEN_RE = re.compile(r"""
-\s*
-(
-  [+-]?\d+(?:\.\d+)?
-  | \*\*
-  | //
-  | [+\-*/()%]
-)
-""", re.VERBOSE)
+from constants import TOKEN_RE, OPERATORS
 
 Token = tuple[str, float | None]  # ("NUM", 12.5) или ("+", None) и т.д.
 
+
 def tokenize(text: str) -> list:
-    '''
+    """
     Разбить строку на токены: числа и операторы.
     Для числа кладём ("NUM", float_value).
     Для оператора кладём (символ, None).
     В конец добавляем ("EOF", None).
-    '''
-    text = text.strip()
+    """
 
     if not text:
         raise CalcError("Пустой ввод")
@@ -32,18 +21,30 @@ def tokenize(text: str) -> list:
     while pos < len(text):
         m = TOKEN_RE.match(text, pos)
         if not m:
-            # Покажем "хвост" строки, на  котором застряли — это удобно при отладке.
+            # Покажем "хвост" строки, на  котором застряли.
             raise CalcError(f"Некорректный ввод около: '{text[pos:]}'")
 
         t = m.group(1)
         pos = m.end()
 
-        if t in "+-**//%()":
+        if t in OPERATORS or t in "()":
             out.append((t, None))
+        elif t == "+(":
+            if len(out) > 0 and (out[-1][0] == "NUM" or out[-1][0] == ")"):
+                out.append(("+", None))
+                out.append(("(", None))
+            else:
+                out.append(("(", None))
+        elif t == "-(":
+            if len(out) > 0 and (out[-1][0] == "NUM" or out[-1][0] == ")"):
+                out.append(("-", None))
+                out.append(("(", None))
+            else:
+                out.append((t, None))
         else:
+            if len(out) > 0 and out[-1][0] == "NUM" and t[0] in ("+", "-"):
+                out.append((t[0], None))
+                t = t[1::]
             out.append(("NUM", float(t)))
 
-    out.append(("EOF", None))
     return out
-
-print(tokenize("                  (10.8 - 0.8) // -4 + -5.7 ** 2 % 5    "))
