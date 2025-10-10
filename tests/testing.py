@@ -22,6 +22,7 @@ def test_brackets_and_unar():
     assert calculate("-(+(-1+(25- -4%3))) + +30//6-(5**-(2))") == -17.04
     assert calculate("-((10 + -20 // 5) **-2)") == -0.027777777777777776
     assert calculate("+(+18 % 5) ** -(1 - 3)") == 9.0
+    assert calculate("2 * (1 - (16 ** 0.5) ** -(5 % 3))") == 1.875
 
 
 def test_edges():

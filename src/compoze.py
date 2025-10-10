@@ -11,6 +11,6 @@ def calculate(expression: str) -> float:
     :return: Возвращает результат вычислений
     """
     is_input_valid(expression)
-    expression = tokenize(expression)
-    are_tokens_valid(expression)
-    return calculate_rpn(infix_to_rpn(expression))
+    expr_tok = tokenize(expression)
+    are_tokens_valid(expr_tok)
+    return calculate_rpn(infix_to_rpn(expr_tok))
