@@ -1,8 +1,13 @@
-from errors import CalcError
-from constants import OPERATORS
+from src.errors import CalcError
+from src.constants import OPERATORS
 
 
 def calculate_rpn(expr: str) -> float:
+    """
+    Вычисляет результат выражения в ОПЗ, используя стек
+    :param expr: Выражение в ОПЗ
+    :return: Результат вычислений
+    """
     if not expr or not expr.strip():
         raise CalcError("Пустой ввод")
 
